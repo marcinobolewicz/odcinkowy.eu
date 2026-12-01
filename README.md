@@ -19,6 +19,7 @@ Zwykły HTML i CSS, bez builda, skryptów, ciasteczek i analityki, na hostingu O
 | `favicon.svg`, `apple-touch-icon.png` | Ikona apki (wariant E, `docs/icon/odcinkowy-ikona.svg` w repozytorium `odcinkowy`) |
 | `og.png` | Podgląd linku (1200 × 630): hero w ciemnym motywie |
 | `badges/` | Oficjalne odznaki sklepów po polsku, bez przerabiania: `app-store.svg` z Apple Marketing Tools i `google-play.png` ze strony odznak Google Play. PNG Google ma przezroczysty margines, który `styles.css` zjada ujemnym marginesem, żeby obie odznaki miały tę samą widoczną wysokość (`--badge-height`: 48 px, od 1024 px 56 px) |
+| `.htaccess` | Przekierowanie HTTP na HTTPS i nagłówki bezpieczeństwa, patrz „Nagłówki” |
 
 Ikony funkcji pochodzą z Lucide (licencja ISC).
 
@@ -31,8 +32,25 @@ Odznaki w hero i w „Pobierz” prowadzą do kart apki:
 
 Gdy telefony w hero zastąpią prawdziwe zrzuty z apki, wstaw je jako `<picture>` z wersją ciemną w `media="(prefers-color-scheme: dark)"` i odśwież `og.png` (zrzut hero 1440 × 756 w ciemnym motywie, zmniejszony do 1200 × 630).
 
+## Nagłówki
+
+`.htaccess` przekierowuje HTTP na HTTPS i dodaje do każdej odpowiedzi sześć nagłówków, które ocenia [securityheaders.com](https://securityheaders.com/?q=odcinkowy.eu&followRedirects=on): `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` i `Permissions-Policy`.
+
+- Polityka CSP pozwala tylko na własny CSS, obrazki i fonty. Skrypt, atrybut `style` w HTML albo zasób z innej domeny przeglądarka zablokuje, więc po takiej zmianie strony dopisz źródło do polityki.
+- Pliki SVG mają własną politykę, bo odznaka App Store trzyma kolory w atrybutach `style`.
+- HSTS każe przeglądarce przez rok łączyć się tylko po HTTPS, więc certyfikat na hostingu musi być stale włączony.
+
+Po wgraniu `.htaccess` sprawdź:
+
+```sh
+curl -sI http://odcinkowy.eu/ | grep -iE "^HTTP|^location"   # 301 i https://odcinkowy.eu/
+curl -sI https://odcinkowy.eu/ | grep -iE "^HTTP|strict-transport|content-security|x-content-type|x-frame|referrer-policy|permissions-policy"   # 200 i sześć nagłówków
+```
+
+Gdy strona zwraca błąd 500 albo przekierowuje w kółko, usuń `.htaccess` z serwera: strona działa wtedy jak przed zmianą.
+
 ## Publikacja
 
-Strona stoi na hostingu OVH domeny (cluster129, HTTPS od OVH). Po zmianie w `main` wgraj przez FTP (`ftp.cluster129.hosting.ovh.net`) do katalogu `www` pliki strony: `index.html`, `styles.css`, `favicon.svg`, `apple-touch-icon.png`, `og.png` i katalogi `badges/`, `fonts/`, `prywatnosc/`, `warunki/`, `wsparcie/`. Plików repo (`README.md`, `.git`) nie wgrywaj.
+Strona stoi na hostingu OVH domeny (cluster129, HTTPS od OVH). Po zmianie w `main` wgraj przez FTP (`ftp.cluster129.hosting.ovh.net`) do katalogu `www` pliki strony: `.htaccess` (klient FTP musi pokazywać ukryte pliki), `index.html`, `styles.css`, `favicon.svg`, `apple-touch-icon.png`, `og.png` i katalogi `badges/`, `fonts/`, `prywatnosc/`, `warunki/`, `wsparcie/`. Plików repo (`README.md`, `.git`) nie wgrywaj.
 
 Poczta: w panelu OVH przekierowanie `kontakt@odcinkowy.eu` na swoją skrzynkę.
