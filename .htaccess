@@ -1,0 +1,28 @@
+# odcinkowy.eu: HTTPS i nagłówki bezpieczeństwa (hosting OVH, Apache).
+# Po zmianie sprawdź stronę komendami z README, sekcja „Nagłówki”.
+
+# HTTP -> HTTPS. Warunek z dokumentacji OVH: ruch bez TLS przychodzi tam na port 80.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{SERVER_PORT} 80
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Przez rok przeglądarka łączy się z tą domeną tylko po HTTPS.
+  Header always set Strict-Transport-Security "max-age=31536000"
+
+  # Strona to własny HTML, CSS, obrazki i fonty: bez skryptów, ramek i formularzy.
+  Header always set Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+
+  # Odznaka App Store ma kolory w atrybutach style, więc pliki SVG dostają własną politykę:
+  # style w pliku wolno, niczego poza tym.
+  <FilesMatch "\.svg$">
+    Header always set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+  </FilesMatch>
+</IfModule>
