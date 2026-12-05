@@ -32,6 +32,10 @@ Odznaki w hero i w „Pobierz” prowadzą do kart apki:
 
 Gdy telefony w hero zastąpią prawdziwe zrzuty z apki, wstaw je jako `<picture>` z wersją ciemną w `media="(prefers-color-scheme: dark)"` i odśwież `og.png` (zrzut hero 1440 × 756 w ciemnym motywie, zmniejszony do 1200 × 630).
 
+## Baza dla aplikacji
+
+Na serwerze obok strony leży katalog `dane/` z bazą odcinków i fotoradarów, którą aplikacja pobiera raz na dobę. Nie ma go w tym repozytorium: wgrywa go workflow `Database` z repozytorium `odcinkowy`. Przy ręcznym wgrywaniu strony nie usuwaj go z serwera.
+
 ## Nagłówki
 
 `.htaccess` przekierowuje HTTP na HTTPS i dodaje do każdej odpowiedzi sześć nagłówków, które ocenia [securityheaders.com](https://securityheaders.com/?q=odcinkowy.eu&followRedirects=on): `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` i `Permissions-Policy`.
